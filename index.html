@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>𝐕𝐈𝐏 𝐏𝐥𝐚𝐲𝐞𝐫</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<canvas id="vis"></canvas>
+<div id="scrim"></div>
+
+<header id="topbar">
+  <button id="btn-menu" class="icon-btn" aria-label="Menu">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="titles">
+    <div class="app-title" id="app-title">𝐕𝐈𝐏 𝐏𝐥𝐚𝐲𝐞𝐫</div>
+    <div class="app-sub" id="app-sub">VISUALIZER</div>
+  </div>
+  <button id="btn-preset" class="chip" aria-label="Visualizer preset">RINGS</button>
+</header>
+
+<div id="empty" class="empty">
+  <div class="empty-art">
+    <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg>
+  </div>
+  <div class="empty-title">𝐕𝐈𝐏 𝐏𝐥𝐚𝐲𝐞𝐫</div>
+  <div class="empty-sub">افتح ملف صوتي وشغّل الفيجوالايزر</div>
+  <div class="empty-row">
+    <button id="btn-open" class="pill">فتح ملف</button>
+    <button id="btn-demo" class="pill ghost">تجربة</button>
+  </div>
+  <input id="file" type="file" accept="audio/*" hidden>
+</div>
+
+<footer id="controls">
+  <div class="meta">
+    <div class="song-title"><span id="song-title">لا يوجد ملف</span></div>
+    <div class="artist-line">
+      <span id="song-artist">𝐕𝐈𝐏 𝐏𝐥𝐚𝐲𝐞𝐫</span>
+      <span class="dot">·</span>
+      <span id="song-info" class="dim">— kbps · — kHz</span>
+    </div>
+  </div>
+  <div class="seek-row">
+    <span id="t-cur" class="time">0:00</span>
+    <div class="seek" id="seek">
+      <div class="seek-bg"></div>
+      <div class="seek-fill" id="seek-fill"></div>
+      <div class="seek-knob" id="seek-knob"></div>
+    </div>
+    <span id="t-dur" class="time">0:00</span>
+  </div>
+  <div class="buttons">
+    <button id="btn-shuffle" class="icon-btn small" aria-label="Shuffle">
+      <svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7.5 7.5M8 21H3v-5M3 21l7.5-7.5M21 16v5h-5M14 14l7 7M3 3l6 6"/></svg>
+    </button>
+    <button id="btn-prev" class="icon-btn" aria-label="Previous">
+      <svg viewBox="0 0 24 24"><path d="M18 5v14L7 12l11-7z" fill="currentColor" stroke="none"/><rect x="4" y="5" width="2.2" height="14" rx="1" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button id="btn-play" class="play-btn" aria-label="Play">
+      <svg id="ic-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5-13-7.5z" fill="currentColor" stroke="none"/></svg>
+      <svg id="ic-pause" viewBox="0 0 24 24" class="hide"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button id="btn-next" class="icon-btn" aria-label="Next">
+      <svg viewBox="0 0 24 24"><path d="M6 5v14l11-7L6 5z" fill="currentColor" stroke="none"/><rect x="17.8" y="5" width="2.2" height="14" rx="1" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button id="btn-loop" class="icon-btn small" aria-label="Repeat">
+      <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
+    </button>
+  </div>
+</footer>
+
+<div id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="app-title small">𝐕𝐈𝐏 𝐏𝐥𝐚𝐲𝐞𝐫</div>
+    <button id="btn-close" class="icon-btn" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+
+  <section>
+    <h3>الملف</h3>
+    <button id="btn-open2" class="row-btn"><span>فتح ملف صوتي</span><span class="chev">›</span></button>
+    <button id="btn-demo2" class="row-btn"><span>تشغيل تجربة</span><span class="chev">›</span></button>
+  </section>
+
+  <section>
+    <h3>قائمة التشغيل</h3>
+    <button id="btn-add-files" class="row-btn"><span>إضافة ملفات</span><span class="chev">›</span></button>
+    <div id="playlist" class="playlist"></div>
+    <button id="btn-clear-list" class="row-btn"><span>مسح القائمة</span><span class="chev">›</span></button>
+    <input id="files" type="file" accept="audio/*" multiple hidden>
+  </section>
+
+  <section>
+    <h3>الفيجوالايزر</h3>
+    <div id="preset-grid" class="preset-grid"></div>
+    <button id="btn-editor" class="row-btn" style="margin-top:8px"><span>محرر الفيجوالايزر</span><span class="chev">›</span></button>
+  </section>
+
+  <section>
+    <h3>صورة الغلاف</h3>
+    <button id="btn-cover" class="row-btn"><span>اختيار صورة غلاف</span><span class="chev">›</span></button>
+    <button id="btn-cover-clear" class="row-btn"><span>استخدام غلاف الملف</span><span class="chev">›</span></button>
+    <input id="cover-file" type="file" accept="image/*" hidden>
+  </section>
+
+  <section>
+    <h3>الألوان</h3>
+    <div class="color-row">
+      <label>من <input type="color" id="c-from" value="#ffffff"></label>
+      <label>إلى <input type="color" id="c-to" value="#38d0ff"></label>
+      <label>الخلفية <input type="color" id="c-bg" value="#000034"></label>
+    </div>
+    <div class="tog-row">
+      <span>تدوير اللون مع الأغنية</span>
+      <button id="t-hue" class="switch on" aria-pressed="true"><i></i></button>
+    </div>
+    <div class="tog-row">
+      <span>صورة الغلاف</span>
+      <button id="t-art" class="switch on" aria-pressed="true"><i></i></button>
+    </div>
+  </section>
+
+  <section>
+    <h3>الشكل</h3>
+    <label class="slider"><span>عرض البار</span><input type="range" id="s-width" min="0.2" max="1.6" step="0.05" value="1"><b id="v-width">1.00</b></label>
+    <label class="slider"><span>المسافة</span><input type="range" id="s-gap" min="0" max="0.9" step="0.02" value="0.25"><b id="v-gap">0.25</b></label>
+    <label class="slider"><span>الإضاءة</span><input type="range" id="s-glow" min="0" max="1.6" step="0.05" value="0.8"><b id="v-glow">0.80</b></label>
+    <label class="slider"><span>الضباب</span><input type="range" id="s-blur" min="0" max="3" step="0.1" value="1"><b id="v-blur">1.0</b></label>
+    <label class="slider"><span>النعومة</span><input type="range" id="s-smooth" min="0" max="1" step="0.02" value="0.72"><b id="v-smooth">0.72</b></label>
+    <div class="tog-row">
+      <span>انعكاس</span>
+      <button id="t-mirror" class="switch" aria-pressed="false"><i></i></button>
+    </div>
+  </section>
+
+  <section>
+    <h3>تصدير فيديو</h3>
+    <button id="btn-export" class="row-btn accent"><span>تصدير فيديو</span><span class="chev">›</span></button>
+  </section>
+
+  <div class="drawer-foot">𝐕𝐈𝐏 𝐏𝐥𝐚𝐲𝐞𝐫 · visualizer studio</div>
+</div>
+<div id="drawer-bg" class="drawer-bg"></div>
+
+<div id="export-modal" class="modal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>تصدير فيديو</h2>
+      <button id="btn-export-close" class="icon-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <label class="field"><span>المقاس</span>
+      <select id="e-res">
+        <option value="720x1280">720 × 1280 (بورتريه)</option>
+        <option value="1080x1920" selected>1080 × 1920 (بورتريه)</option>
+        <option value="720x720">720 × 720 (مربع)</option>
+        <option value="1080x1080">1080 × 1080 (مربع)</option>
+        <option value="1280x720">1280 × 720 (أفقي)</option>
+      </select>
+    </label>
+    <label class="field"><span>الفريمات</span>
+      <select id="e-fps"><option value="30" selected>30 fps</option><option value="60">60 fps</option><option value="24">24 fps</option></select>
+    </label>
+    <label class="field"><span>الجودة (Mbps)</span>
+      <select id="e-br"><option value="4">4</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option></select>
+    </label>
+    <label class="field"><span>المدة</span>
+      <select id="e-dur">
+        <option value="15">15 ثانية</option>
+        <option value="30">30 ثانية</option>
+        <option value="60">60 ثانية</option>
+        <option value="0" selected>الأغنية كاملة</option>
+      </select>
+    </label>
+    <label class="field"><span>يبدأ من (ثانية)</span><input id="e-start" type="number" min="0" step="1" value="0"></label>
+    <p class="hint" id="e-hint">التصدير بيتم في الوقت الحقيقي (زي التسجيل)، خلي الشاشة مفتوحة.</p>
+    <div class="modal-actions">
+      <button id="btn-export-go" class="pill">ابدأ التصدير</button>
+      <button id="btn-export-stop" class="pill ghost hide">إيقاف</button>
+    </div>
+    <div id="export-progress" class="progress hide"><i id="export-bar"></i></div>
+    <div id="export-status" class="hint"></div>
+    <video id="export-preview" class="preview hide" playsinline controls></video>
+    <a id="export-download" class="pill accent hide" download>تنزيل الفيديو</a>
+  </div>
+</div>
+
+<div id="editor" class="modal sheet" aria-hidden="true">
+  <div class="modal-card editor-card">
+    <div class="modal-head">
+      <h2>المحرر</h2>
+      <button id="ed-close" class="icon-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="ed-tools">
+      <button data-add="bars" class="mini">+ بار</button>
+      <button data-add="text" class="mini">+ نص</button>
+      <button data-add="image" class="mini">+ صورة</button>
+      <button data-add="particles" class="mini">+ جزيئات</button>
+      <button id="ed-export" class="mini">تصدير ملف</button>
+      <button id="ed-import" class="mini">استيراد ملف</button>
+      <input id="ed-file" type="file" accept="application/json,.json" hidden>
+      <input id="ed-img" type="file" accept="image/*" hidden>
+    </div>
+    <div class="ed-body">
+      <div id="ed-list" class="ed-list"></div>
+      <div id="ed-props" class="ed-props"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/cover.js"></script>
+<script src="js/playlist.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/visualizer.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
