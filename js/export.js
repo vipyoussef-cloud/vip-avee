@@ -65,6 +65,7 @@ const VideoExport = (() => {
 
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = () => {
+      clearTimer();
       cancelAnimationFrame(raf);
       running = false;
       stream.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
@@ -80,12 +81,16 @@ const VideoExport = (() => {
 
     rec.start(1000);
 
+    // a real timer stops the recording, so a backgrounded tab cannot hang it
+    const stopTimer = setTimeout(() => { if (running) stop(); }, total * 1000 + 300);
+    const clearTimer = () => clearTimeout(stopTimer);
+
     const tick = () => {
       if (!running) return;
       const elapsed = (performance.now() - startTime) / 1000;
       const p = Math.min(1, elapsed / total);
       if (onProgress) onProgress(p, elapsed);
-      if (p >= 1 || stopFlag) { stop(); return; }
+      if (p >= 1 || stopFlag) { clearTimer(); stop(); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
