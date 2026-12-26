@@ -30,15 +30,19 @@ const VideoExport = (() => {
 
   function makeRecorder(stream, settings) {
     // isTypeSupported can lie, so a codec is only accepted if the recorder builds
+    const tries = [];
     for (const m of candidates()) {
-      try {
-        if (!MediaRecorder.isTypeSupported(m)) continue;
-      } catch (e) { continue; }
-      try {
-        return new MediaRecorder(stream, Object.assign({}, settings, { mimeType: m }));
-      } catch (e) { /* try the next codec */ }
+      try { if (MediaRecorder.isTypeSupported(m)) tries.push(m); } catch (e) {}
     }
-    return new MediaRecorder(stream, settings);
+    tries.push('video/webm;codecs=vp8,opus', 'video/webm', '');
+    let lastErr = null;
+    for (const m of tries) {
+      try {
+        return m ? new MediaRecorder(stream, Object.assign({}, settings, { mimeType: m }))
+                 : new MediaRecorder(stream, settings);
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('التسجيل غير مدعوم على المتصفح ده');
   }
 
   function stop() {
