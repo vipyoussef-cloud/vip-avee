@@ -143,8 +143,10 @@ const Visualizer = (() => {
       c.closePath(); c.clip();
       if (artImage) {
         const s = Math.max(size / artImage.width, size / artImage.height);
+        if (art.bright) { try { c.filter = 'brightness(' + art.bright + ') saturate(1.15)'; } catch (e) {} }
         c.drawImage(artImage, cx - artImage.width * s / 2, cy - artImage.height * s / 2,
                     artImage.width * s, artImage.height * s);
+        try { c.filter = 'none'; } catch (e) {}
       } else {
         const rg = c.createRadialGradient(cx - size * 0.2, cy - size * 0.2, size * 0.05, cx, cy, size * 0.7);
         rg.addColorStop(0, 'rgba(255,255,255,0.30)');
@@ -153,6 +155,7 @@ const Visualizer = (() => {
       }
       c.restore();
       // soft edge
+      if (art.edge === false) { c.restore(); return; }
       c.strokeStyle = 'rgba(255,255,255,0.10)';
       c.lineWidth = Math.max(1, size * 0.006);
       c.beginPath();

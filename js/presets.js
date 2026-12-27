@@ -8,11 +8,11 @@ const PRESETS = [
   {
     id: 'green', name: 'GREEN', accent: '#22ff44',
     bg: { from: '#000000', to: '#000000', angle: 90, vignette: 0.0 },
-    art: { shape: 'circle', scale: 0.40, glow: 0.0, dim: 1.0, blur: 0.3 },
+    art: { shape: 'circle', scale: 0.40, glow: 0.0, dim: 1.0, blur: 0.3, bright: 1.35, edge: false },
     bars: [
       // the closed ring: dense short bars that merge into one deforming stroke
-      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 128, thickness: 0.95,
-        gap: 0.02, minH: 0.010, maxH: 0.062, style: 'round', softness: 0.85,
+      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 240, thickness: 1.12,
+        gap: 0.02, minH: 0.012, maxH: 0.10, style: 'round', softness: 0.85,
         colorFrom: '#c8ffc8', colorTo: '#0dff35', hueCycle: false, alpha: 1 },
       // spikes that push out of the ring on loud bands
       { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 64, thickness: 0.55,
