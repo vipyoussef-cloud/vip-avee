@@ -306,6 +306,68 @@ const Visualizer = (() => {
     }
   }
 
+  function splinePoints(layer, data) {
+    const n = layer.count || 20;
+    const md = Math.min(W, H);
+    const cx = W * (layer.cx === undefined ? 0.5 : layer.cx);
+    const cy = H * (layer.cy === undefined ? 0.5 : layer.cy);
+    const base = (layer.scaleX || 0.6) * 0.5 * md;
+    const lowN = Math.max(4, Math.floor(data.length * (layer.lowFrac || 0.35)));
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const pos = (i / n) * (lowN - 1);
+      const i0 = Math.floor(pos), f = pos - i0;
+      const v0 = data[i0] || 0, v1 = data[Math.min(lowN - 1, i0 + 1)] || 0;
+      let v = v0 * (1 - f) + v1 * f;
+      if (layer.curve) v = Math.pow(Math.max(0, v), layer.curve);
+      const minH = layer.minH || 0, maxH = layer.maxH === undefined ? 0.2 : layer.maxH;
+      const r = base * (1 + minH + v * (maxH - minH));
+      const a = (layer.rotation || 0) * Math.PI / 180 + (i / n) * Math.PI * 2 - Math.PI / 2;
+      pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+    }
+    return pts;
+  }
+
+  function traceClosedSpline(c, pts) {
+    const n = pts.length;
+    c.beginPath();
+    const last = pts[n - 1];
+    c.moveTo((last.x + pts[0].x) / 2, (last.y + pts[0].y) / 2);
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], nx = pts[(i + 1) % n];
+      c.quadraticCurveTo(p.x, p.y, (p.x + nx.x) / 2, (p.y + nx.y) / 2);
+    }
+    c.closePath();
+  }
+
+  function drawSplineLayer(c, layer, data, forceColor) {
+    const pts = splinePoints(layer, data);
+    const md = Math.min(W, H);
+    const base = (layer.scaleX || 0.6) * 0.5 * md;
+    const width = Math.max(2, md * 0.011 * (layer.thickness || 1));
+    const cols = layerColors(layer);
+    const col = forceColor || { r: (cols.from.r + cols.to.r) / 2, g: (cols.from.g + cols.to.g) / 2, b: (cols.from.b + cols.to.b) / 2 };
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    traceClosedSpline(c, pts);
+    c.strokeStyle = rgbStr(col, layer.alpha === undefined ? 1 : layer.alpha);
+    c.lineWidth = width;
+    c.stroke();
+    if (layer.core) {
+      c.strokeStyle = rgbStr({ r: 255, g: 255, b: 255 }, layer.core.alpha === undefined ? 0.85 : layer.core.alpha);
+      c.lineWidth = width * (layer.core.width || 0.35);
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawLayer(c, layer, data, forceColor) {
+    if (layer.style === 'spline') drawSplineLayer(c, layer, data, forceColor);
+    else drawBarLayer(c, layer, data, layerColors(layer).from, layerColors(layer).to, 0, 0, forceColor);
+  }
+
   function drawBars(c, scaleFactor) {
     (preset.bars || []).forEach(layer => {
       const cols = layerColors(layer);
@@ -580,7 +642,8 @@ const Visualizer = (() => {
     bc.scale(sx, sy);
     const midCol = hexToRgb((preset.bars[0] || {}).colorTo || '#ffffff');
     (preset.bars || []).forEach(layer => {
-      drawBarLayer(bc, layer, smoothBands, midCol, midCol, 0, 0, midCol);
+      if (layer.style === 'spline') drawSplineLayer(bc, layer, smoothBands, midCol);
+      else drawBarLayer(bc, layer, smoothBands, midCol, midCol, 0, 0, midCol);
     });
     bc.restore();
     if (opt.glow > 0.01) {

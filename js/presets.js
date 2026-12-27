@@ -8,20 +8,13 @@ const PRESETS = [
   {
     id: 'green', name: 'GREEN', accent: '#22ff44',
     bg: { from: '#000000', to: '#000000', angle: 90, vignette: 0.0 },
-    art: { shape: 'circle', scale: 0.40, glow: 0.0, dim: 1.0, blur: 0.3, bright: 1.35, edge: false },
+    art: { shape: 'circle', scale: 0.50, glow: 0.0, dim: 1.0, blur: 0.3, bright: 1.35, edge: false },
     bars: [
-      // the closed ring: dense short bars that merge into one deforming stroke
-      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 240, thickness: 1.12, curve: 0.62, smooth: 7,
-        gap: 0.02, minH: 0.020, maxH: 0.18, style: 'round', softness: 0.85,
-        colorFrom: '#c8ffc8', colorTo: '#0dff35', hueCycle: false, alpha: 1 },
-      // white-hot core running inside the stroke
-      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 240, thickness: 0.38, curve: 0.62, smooth: 7,
-        gap: 0.02, minH: 0.014, maxH: 0.12, style: 'round', softness: 1, blend: 'add',
-        colorFrom: '#ffffff', colorTo: '#d8ffd8', hueCycle: false, alpha: 0.85 },
-      // spikes that push out of the ring on loud bands
-      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 64, thickness: 0.55,
-        gap: 0.5, minH: 0.0, maxH: 0.135, style: 'bars', softness: 0.45,
-        colorFrom: '#eaffea', colorTo: '#00ff1e', hueCycle: false, alpha: 0.85 }
+      // one smooth closed stroke through 20 points, radii from the low bands
+      { shape: 'circle', style: 'spline', rotation: 0, scaleX: 0.74, scaleY: 0.74, count: 26,
+        thickness: 1.6, minH: 0.02, maxH: 0.18, curve: 0.62, lowFrac: 0.35,
+        colorFrom: '#b6ffb6', colorTo: '#22ff44', alpha: 1,
+        core: { width: 0.34, alpha: 0.85 } }
     ],
     reflection: { amount: 0.34, srcFrac: 0.30, squash: 0.45, gap: 0.27 },
     particles: { count: 220, speed: 0.05, gravity: -0.01, life: 5.0, size: 0.85, area: 'rect',
