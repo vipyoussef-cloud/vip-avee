@@ -6,18 +6,23 @@
 
 const PRESETS = [
   {
-    id: 'rings', name: 'RINGS', accent: '#00acec',
-    bg: { from: '#00001a', to: '#001a6b', angle: 110, vignette: 0.55 },
-    art: { shape: 'full', scale: 1.0, glow: 0.0, dim: 0.62, blur: 1.0 },
+    id: 'green', name: 'GREEN', accent: '#22ff44',
+    bg: { from: '#000000', to: '#000000', angle: 90, vignette: 0.0 },
+    art: { shape: 'circle', scale: 0.40, glow: 0.0, dim: 1.0, blur: 0.3 },
     bars: [
-      { shape: 'circle', rotation: 0, scaleX: 0.94, scaleY: 0.70, count: 104, thickness: 1.0,
-        gap: 0.26, minH: 0.03, maxH: 0.46, style: 'bars', softness: 0.55,
-        colorFrom: '#ffffff', colorTo: '#38d0ff', hueCycle: true, alpha: 1 },
-      { shape: 'circle', rotation: 0, scaleX: 0.66, scaleY: 0.48, count: 104, thickness: 1.0,
-        gap: 0.26, minH: 0.02, maxH: 0.30, style: 'bars', softness: 0.55,
-        colorFrom: '#ffffff', colorTo: '#38d0ff', hueCycle: true, alpha: 0.75 }
+      // the closed ring: dense short bars that merge into one deforming stroke
+      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 128, thickness: 0.95,
+        gap: 0.02, minH: 0.010, maxH: 0.062, style: 'round', softness: 0.85,
+        colorFrom: '#c8ffc8', colorTo: '#0dff35', hueCycle: false, alpha: 1 },
+      // spikes that push out of the ring on loud bands
+      { shape: 'circle', rotation: 0, scaleX: 0.60, scaleY: 0.60, count: 64, thickness: 0.55,
+        gap: 0.5, minH: 0.0, maxH: 0.135, style: 'bars', softness: 0.45,
+        colorFrom: '#eaffea', colorTo: '#00ff1e', hueCycle: false, alpha: 0.85 }
     ],
-    particles: null, text: 'none', effects: { motion: 0.0, rgb: 0, mirror: 'none' }
+    particles: { count: 220, speed: 0.05, gravity: -0.01, life: 5.0, size: 0.85, area: 'rect',
+      colorFrom: '#dcffdc', colorTo: '#0aff2a', alpha: 0.45 },
+    text: 'none',
+    effects: { motion: 0.04, rgb: 0, mirror: 'v', flare: 0.75 }
   },
   {
     id: 'bars', name: 'BARS', accent: '#46d2ff',

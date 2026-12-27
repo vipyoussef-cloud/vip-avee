@@ -481,33 +481,31 @@ const Visualizer = (() => {
   /* ---------- lens flare ---------- */
   function drawFlare(c, amount) {
     if (!amount) return;
+    const ac = hexToRgb((preset && preset.accent) || '#bcd9ff');
+    const tint = (a) => 'rgba(' + ac.r + ',' + ac.g + ',' + ac.b + ',' + a + ')';
     const cx = W / 2, cy = H * 0.46;
-    const r = Math.min(W, H) * (0.28 + 0.06 * beatPulse);
+    const r = Math.min(W, H) * (0.26 + 0.07 * beatPulse);
     c.save();
     c.globalCompositeOperation = 'lighter';
-    // core
     let gr = c.createRadialGradient(cx, cy, 0, cx, cy, r);
-    gr.addColorStop(0, 'rgba(255,255,255,' + (0.55 * amount) + ')');
-    gr.addColorStop(0.35, 'rgba(190,225,255,' + (0.22 * amount) + ')');
-    gr.addColorStop(1, 'rgba(120,170,255,0)');
+    gr.addColorStop(0, 'rgba(255,255,255,' + (0.42 * amount) + ')');
+    gr.addColorStop(0.35, tint(0.2 * amount));
+    gr.addColorStop(1, tint(0));
     c.fillStyle = gr;
     c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-    // horizontal streak
     c.save();
-    c.translate(cx, cy); c.scale(6.5, 1);
-    gr = c.createRadialGradient(0, 0, 0, 0, 0, r * 0.55);
-    gr.addColorStop(0, 'rgba(255,255,255,' + (0.30 * amount) + ')');
-    gr.addColorStop(1, 'rgba(180,215,255,0)');
+    c.translate(cx, cy); c.scale(5.5, 1);
+    gr = c.createRadialGradient(0, 0, 0, 0, 0, r * 0.5);
+    gr.addColorStop(0, 'rgba(255,255,255,' + (0.22 * amount) + ')');
+    gr.addColorStop(1, tint(0));
     c.fillStyle = gr;
-    c.beginPath(); c.arc(0, 0, r * 0.55, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(0, 0, r * 0.5, 0, Math.PI * 2); c.fill();
     c.restore();
-    // ghost discs along the flare axis
-    const ghosts = [[-1.15, 0.16, '255,180,120'], [-0.62, 0.1, '120,220,255'], [0.72, 0.13, '255,120,200'], [1.28, 0.08, '180,255,200']];
-    ghosts.forEach(([k, sz, col]) => {
-      const gx = cx + k * r * 1.1, gy = cy + k * r * 0.32;
+    [[-1.1, 0.14], [-0.55, 0.09], [0.7, 0.12], [1.25, 0.07]].forEach(([k, sz]) => {
+      const gx = cx + k * r * 1.1, gy = cy + k * r * 0.3;
       const grr = c.createRadialGradient(gx, gy, 0, gx, gy, r * sz * 2);
-      grr.addColorStop(0, 'rgba(' + col + ',' + (0.18 * amount) + ')');
-      grr.addColorStop(1, 'rgba(' + col + ',0)');
+      grr.addColorStop(0, tint(0.14 * amount));
+      grr.addColorStop(1, tint(0));
       c.fillStyle = grr;
       c.beginPath(); c.arc(gx, gy, r * sz * 2, 0, Math.PI * 2); c.fill();
     });

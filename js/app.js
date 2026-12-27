@@ -4,13 +4,13 @@
   const $ = id => document.getElementById(id);
   const canvas = $('vis');
   const state = {
-    presetId: localStorage.getItem('vp.preset') || 'rings',
+    presetId: localStorage.getItem('vp.preset') || 'green',
     shuffle: localStorage.getItem('vp.shuffle') === '1',
     opts: {
       width: parseFloat(localStorage.getItem('vp.width') || '1'),
       gap: parseFloat(localStorage.getItem('vp.gap') || '0.25'),
-      glow: parseFloat(localStorage.getItem('vp.glow') || '0.8'),
-      blur: 1, smooth: 0.72, mirror: false, hue: true, art: true,
+      glow: parseFloat(localStorage.getItem('vp.glow') || '1.05'),
+      blur: 1, smooth: 0.72, mirror: false, hue: false, art: true,
       from: null, to: null, bg: null
     }
   };
@@ -396,6 +396,18 @@
     closeDrawer();
   });
   loadStoredCover();
+  if (!manualCover) {
+    const logo = new Image();
+    logo.onload = () => {
+      manualCover = logo;
+      if (state.presetId === 'green') {
+        const black = document.createElement('canvas');
+        black.width = black.height = 8;
+        Visualizer.setArt(logo, black);
+      }
+    };
+    logo.src = 'assets/logo-ym.png';
+  }
 
   bindSwitch('t-hue', 'hue');
   bindSwitch('t-art', 'art');
