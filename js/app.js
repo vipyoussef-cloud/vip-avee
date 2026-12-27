@@ -9,7 +9,7 @@
     opts: {
       width: parseFloat(localStorage.getItem('vp.width') || '1'),
       gap: parseFloat(localStorage.getItem('vp.gap') || '0.25'),
-      glow: parseFloat(localStorage.getItem('vp.glow') || '1.05'),
+      glow: parseFloat(localStorage.getItem('vp.glow') || '1.35'),
       blur: 1, smooth: 0.72, mirror: false, hue: false, art: true,
       from: null, to: null, bg: null
     }

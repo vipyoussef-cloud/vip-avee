@@ -93,7 +93,7 @@ const AudioEngine = (() => {
       const n = Math.floor(sr * 0.34), i0 = Math.floor(t0 * sr);
       for (let i = 0; i < n && i0 + i < len; i++) {
         const t = i / sr, env = Math.exp(-t * 15);
-        const f = 48 + 95 * Math.exp(-t * 26);
+        const f = 42 + 110 * Math.exp(-t * 24);
         d[i0 + i] += Math.sin(2 * Math.PI * f * t) * env * amp;
       }
     };
@@ -128,13 +128,13 @@ const AudioEngine = (() => {
       const t0 = b * beatLen * 4;
       for (let s = 0; s < stepsPerBar; s++) {
         const t = t0 + s * step;
-        if (s % 4 === 0) kick(t, 0.95);
-        if (s % 4 === 2) hat(t, 0.16);
+        if (s % 4 === 0) kick(t, 1.0);
+        if (s % 4 === 2) hat(t, 0.12);
         if (s % 2 === 1) hat(t, 0.07);
-        if (s % 2 === 0) bass(t, step * 1.9, s % 8 === 0 ? 55 : 65.4, 0.42);
+        if (s % 2 === 0) bass(t, step * 1.9, s % 8 === 0 ? 46 : 55, 0.72);
         if (s % 2 === 0) {
           const note = scale[(b * 3 + s) % scale.length];
-          lead(t, step * 1.7, note, 0.2);
+          lead(t, step * 1.7, note, 0.12);
         }
         if (s === 6 || s === 14) lead(t, step * 2, scale[(b + s) % scale.length] * 2, 0.09);
       }

@@ -259,7 +259,18 @@ const Visualizer = (() => {
     const rgbSplit = preset.effects && preset.effects.rgb > 0;
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
-      const v = sampleBand(data, i, pts.length);
+      let v = sampleBand(data, i, pts.length);
+      if (layer.smooth) {
+        const n = pts.length, k = layer.smooth;
+        let acc = 0, wsum = 0;
+        for (let j = -k; j <= k; j++) {
+          const w = 1 - Math.abs(j) / (k + 1);
+          acc += sampleBand(data, (i + j + n) % n, n) * w;
+          wsum += w;
+        }
+        v = acc / wsum;
+      }
+      if (layer.curve) v = Math.pow(Math.max(0, v), layer.curve);
       const len = (layer.minH + v * (layer.maxH - layer.minH)) * baseLen;
       if (len <= 0.2) continue;
       const width = Math.max(1, p.seg * (1 - gscale) * wscale);
@@ -575,7 +586,7 @@ const Visualizer = (() => {
     if (opt.glow > 0.01) {
       g.save();
       g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = Math.min(1, opt.glow * 0.55);
+      g.globalAlpha = Math.min(1, opt.glow * 0.62);
       g.drawImage(bloom, 0, 0, W, H);
       g.restore();
     }
