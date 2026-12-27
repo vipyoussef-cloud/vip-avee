@@ -617,6 +617,21 @@ const Visualizer = (() => {
       smoothBands[i] = v > prev ? prev + (v - prev) * 0.65 : prev * opt.smooth + v * (1 - opt.smooth);
     }
 
+    // never leave the ring a dead circle: if the analyser is silent (no track,
+    // or a suspended audio context) drive it with a slow synthetic undulation
+    let peak = 0;
+    for (let i = 0; i < 160; i++) if (smoothBands[i] > peak) peak = smoothBands[i];
+    window.__vipPeak = peak;
+    if (peak < 0.06) {
+      const t = clock || 0;
+      for (let i = 0; i < 160; i++) {
+        const a = (i / 160) * Math.PI * 2;
+        const s = 0.30 + 0.18 * Math.sin(a * 3 + t * 0.85) + 0.11 * Math.sin(a * 5 - t * 1.25)
+                       + 0.07 * Math.sin(a * 2 + t * 0.45);
+        if (s > smoothBands[i]) smoothBands[i] = s;
+      }
+    }
+
     const fx = preset.effects || { motion: 0, rgb: 0, mirror: 'none' };
     const trail = Math.min(0.55, fx.motion * 0.55);
 
