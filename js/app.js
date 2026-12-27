@@ -399,12 +399,12 @@
   if (!manualCover) {
     const logo = new Image();
     logo.onload = () => {
+      // the logo is the default centre art whatever the preset, and whatever
+      // order the preset and the image happen to load in
       manualCover = logo;
-      if (state.presetId === 'green') {
-        const black = document.createElement('canvas');
-        black.width = black.height = 8;
-        Visualizer.setArt(logo, black);
-      }
+      const black = document.createElement('canvas');
+      black.width = black.height = 8;
+      Visualizer.setArt(logo, black);
     };
     logo.src = 'assets/logo-ym.png';
   }
