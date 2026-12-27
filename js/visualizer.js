@@ -589,6 +589,29 @@ const Visualizer = (() => {
 
     drawBars(g);
 
+    if (preset.reflection) {
+      const r = preset.reflection;
+      const md = Math.min(W, H);
+      const sc = snap.getContext('2d');
+      sc.setTransform(1, 0, 0, 1, 0, 0);
+      sc.clearRect(0, 0, W, H);
+      sc.drawImage(cv, 0, 0);
+      const srcH = md * (r.srcFrac || 0.34);
+      const srcTop = H * 0.5 + md * 0.01;
+      const dstH = srcH * (r.squash || 0.45);
+      const dstTop = H * 0.5 + md * (r.gap || 0.30);
+      const slices = 22;
+      const sh = srcH / slices;
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < slices; i++) {
+        const sy = srcTop + srcH - (i + 1) * sh;
+        g.globalAlpha = (r.amount || 0.3) * (1 - i / slices);
+        g.drawImage(snap, 0, sy, W, sh, 0, dstTop + i * (dstH / slices), W, dstH / slices);
+      }
+      g.restore();
+    }
+
     if (preset.particles) { updateParticles(dt, preset.particles); drawParticles(g, preset.particles); }
     else if (particles.length) particles.length = 0;
 

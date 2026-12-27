@@ -19,10 +19,11 @@ const PRESETS = [
         gap: 0.5, minH: 0.0, maxH: 0.135, style: 'bars', softness: 0.45,
         colorFrom: '#eaffea', colorTo: '#00ff1e', hueCycle: false, alpha: 0.85 }
     ],
+    reflection: { amount: 0.34, srcFrac: 0.30, squash: 0.45, gap: 0.27 },
     particles: { count: 220, speed: 0.05, gravity: -0.01, life: 5.0, size: 0.85, area: 'rect',
       colorFrom: '#dcffdc', colorTo: '#0aff2a', alpha: 0.45 },
     text: 'none',
-    effects: { motion: 0.04, rgb: 0, mirror: 'v', flare: 0.75 }
+    effects: { motion: 0.04, rgb: 0, mirror: 'none', flare: 0.75 }
   },
   {
     id: 'bars', name: 'BARS', accent: '#46d2ff',
