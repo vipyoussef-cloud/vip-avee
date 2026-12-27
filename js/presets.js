@@ -12,7 +12,7 @@ const PRESETS = [
     bars: [
       // one smooth closed stroke through 20 points, radii from the low bands
       { shape: 'circle', style: 'spline', rotation: 0, scaleX: 0.74, scaleY: 0.74, count: 26,
-        thickness: 1.6, minH: 0.02, maxH: 0.18, curve: 0.62, lowFrac: 0.35,
+        thickness: 1.6, minH: 0.02, maxH: 0.30, curve: 0.62, lowFrac: 0.35,
         colorFrom: '#b6ffb6', colorTo: '#22ff44', alpha: 1,
         core: { width: 0.34, alpha: 0.85 } }
     ],

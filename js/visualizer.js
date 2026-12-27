@@ -611,6 +611,11 @@ const Visualizer = (() => {
         raw[i] = raw[i] * 0.55;
       }
     }
+    // bass weighting: the low bands drive the ring, the highs barely move it
+    for (let i = 0; i < 160; i++) {
+      const tilt = 1.95 - 1.65 * (i / 159);
+      raw[i] = Math.min(1, raw[i] * tilt);
+    }
     for (let i = 0; i < 160; i++) {
       const prev = smoothBands[i] || 0;
       const v = raw[i];
